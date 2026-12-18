@@ -178,3 +178,28 @@ table{width:100%}
 .load h3{margin:0 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
 .load p{display:flex;justify-content:space-between;gap:12px;margin:6px 0}
 @media(max-width:700px){.load{grid-template-columns:1fr}}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #171512;
+    --sidebar: #201d18;
+    --rule: #3a352c;
+    --ink: #f0eadc;
+    --ink-soft: #cfc7b4;
+    --muted: #a79d89;
+    --faint: #7d7462;
+    --accent: #e0a458;
+    --overdue: #ff8a7a;
+  }
+  .summary .card, .load > div { border-color: var(--rule); background: rgba(255,255,255,.03); }
+  .summary .danger strong { color: #ff8a7a; }
+  .summary .warn strong { color: #ffb86b; }
+}
+@media (max-width: 700px) {
+  body { display: block; }
+  .sidebar { width: auto; }
+  table { display: block; overflow-x: auto; }
+}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.filters button{font:inherit;padding:6px 14px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
+.filters button.active{background:var(--ink);color:var(--page)}
+.empty{text-align:center;padding:36px;opacity:.65}

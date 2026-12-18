@@ -57,7 +57,13 @@ function renderRow(item, today) {
 
 async function main() {
   const res = await fetch("data/work-items.json");
-  const { today, items } = await res.json();
+  const data = await res.json();
+const today = data.today;
+const demo = new URLSearchParams(location.search).get("demo");
+let items = data.items;
+if (demo === "empty") items = [];
+if (demo === "overloaded") items = Array.from({length: 5}, (_, n) =>
+  data.items.map((i) => ({...i, id: i.id + "-" + (n + 1)}))).flat();
   const open = items.filter((i) => i.status !== "done");
   const late = open.filter((i) => dayDiff(i.due, today) < 0);
   const stuck = open.filter((i) => i.status === "blocked" || i.status === "client_review");
@@ -99,8 +105,26 @@ async function main() {
   const sorted = [...items].sort((a, b) =>
     urgency(a, today) - urgency(b, today) || a.due.localeCompare(b.due)
   );
-  document.getElementById("rows").innerHTML =
-    sorted.map((item) => renderRow(item, today)).join("");
+  const filters = document.createElement("nav");
+  filters.className = "filters";
+  filters.innerHTML = ["all","late","stuck","soon","done"]
+    .map((f) => `<button data-f="${f}">${{all:"All",late:"Late",stuck:"Stuck",soon:"Due soon",done:"Done"}[f]}</button>`).join("");
+  load.after(filters);
+
+  function show(f) {
+    const list = sorted.filter((i) =>
+      f === "all" ? true :
+      f === "late" ? i.status !== "done" && dayDiff(i.due, today) < 0 :
+      f === "stuck" ? i.status === "blocked" || i.status === "client_review" :
+      f === "soon" ? i.status !== "done" && dayDiff(i.due, today) >= 0 && dayDiff(i.due, today) <= 1 :
+      i.status === "done");
+    document.getElementById("rows").innerHTML = list.length
+      ? list.map((item) => renderRow(item, today)).join("")
+      : `<tr><td colspan="7" class="empty">Nothing here. No work matches this view.</td></tr>`;
+    filters.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.f === f));
+  }
+  filters.addEventListener("click", (e) => { if (e.target.dataset.f) show(e.target.dataset.f); });
+    show("all");
 }
 
 main();
