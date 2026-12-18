@@ -74,6 +74,23 @@ async function main() {
     <article class="card warn"><strong>${stuck.length}</strong><span>Stuck</span><small>Blocked or with client</small></article>
     <article class="card"><strong>${soon.length}</strong><span>Due today / tomorrow</span><small>Needs a plan now</small></article>`;
   document.getElementById("subtitle").after(summary);
+    const byClient = clients.map((c) => {
+    const mine = open.filter((i) => i.client === c);
+    return { name: c, open: mine.length, late: mine.filter((i) => dayDiff(i.due, today) < 0).length };
+  }).sort((a, b) => b.late - a.late || b.open - a.open);
+
+  const ownerNames = [...new Set(open.flatMap((i) => i.owners))];
+  const byOwner = ownerNames.map((o) => {
+    const mine = open.filter((i) => i.owners.includes(o));
+    return { name: o, open: mine.length, late: mine.filter((i) => dayDiff(i.due, today) < 0).length };
+  }).sort((a, b) => b.late - a.late || b.open - a.open).slice(0, 5);
+
+  const load = document.createElement("section");
+  load.className = "load";
+  load.innerHTML = `
+    <div><h3>Client load</h3>${byClient.map((c) => `<p><span>${escapeHtml(c.name)}</span><strong>${c.open} open${c.late ? ` · ${c.late} late` : ""}</strong></p>`).join("")}</div>
+    <div><h3>Busiest people</h3>${byOwner.map((o) => `<p><span>${escapeHtml(o.name)}</span><strong>${o.open} open${o.late ? ` · ${o.late} late` : ""}</strong></p>`).join("")}</div>`;
+  summary.after(load);
 
   document.getElementById("client-links").innerHTML = clients
     .map((c) => `<a class="nav-link" href="#">${escapeHtml(c)}</a>`)

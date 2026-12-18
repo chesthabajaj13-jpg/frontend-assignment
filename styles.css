@@ -173,3 +173,8 @@ h1 {
 @media(max-width:700px){.summary{grid-template-columns:1fr}.summary .card strong{font-size:32px}}
 td.id,th:first-child{padding-left:14px;min-width:78px}
 table{width:100%}
+.load{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 20px}
+.load>div{border:1px solid #d8d0bd;border-radius:14px;padding:14px 16px}
+.load h3{margin:0 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.load p{display:flex;justify-content:space-between;gap:12px;margin:6px 0}
+@media(max-width:700px){.load{grid-template-columns:1fr}}
